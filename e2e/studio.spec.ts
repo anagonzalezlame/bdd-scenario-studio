@@ -78,3 +78,18 @@ test('the editor content survives a reload', async ({ page }) => {
   await page.reload()
   await expect(editor(page)).toContainText('Escenario: Otro')
 })
+
+test('the intro explains how to use it and loads a practice example', async ({ page }) => {
+  await page.goto('/')
+  const intro = page.getByRole('region', { name: 'Cómo se usa' })
+  await expect(intro).toBeVisible()
+  await intro.getByRole('button', { name: 'Probar con un ejemplo con errores' }).click()
+  await expect(editor(page)).toContainText('Característica: Inicio de sesión')
+  await expect(findings(page)).toContainText('Paso imperativo de interfaz')
+  await expect(findings(page)).toContainText('Resultado vago')
+
+  await intro.getByRole('button', { name: 'Entendido' }).click()
+  await expect(intro).toBeHidden()
+  await page.getByRole('button', { name: 'Cómo se usa' }).click()
+  await expect(page.getByRole('region', { name: 'Cómo se usa' })).toBeVisible()
+})

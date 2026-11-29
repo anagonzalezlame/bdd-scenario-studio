@@ -1,4 +1,4 @@
-import { FileCheck2, Moon, Sun } from 'lucide-react'
+import { CircleHelp, FileCheck2, Moon, Sun } from 'lucide-react'
 import { useT } from '../../hooks/useT'
 import { useStudio } from '../../store/studioStore'
 import { IconButton } from '../ui/Button'
@@ -8,7 +8,8 @@ export function Header() {
   const t = useT()
   const uiLang = useStudio((s) => s.uiLang)
   const theme = useStudio((s) => s.theme)
-  const { setUiLang, toggleTheme } = useStudio.getState()
+  const showIntro = useStudio((s) => s.showIntro)
+  const { setUiLang, toggleTheme, setShowIntro } = useStudio.getState()
 
   return (
     <header className="sticky top-0 z-20 border-b border-neutral-200 bg-neutral-50/85 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/85">
@@ -25,6 +26,9 @@ export function Header() {
             <p className="hidden truncate font-mono text-[0.6875rem] text-neutral-500 sm:block dark:text-neutral-400">{t.tagline}</p>
           </div>
         </div>
+        <IconButton label={t.help} aria-pressed={showIntro} onClick={() => setShowIntro(!showIntro)}>
+          <CircleHelp className="size-4" />
+        </IconButton>
         <LangSwitch value={uiLang} onChange={setUiLang} label={t.uiLang} />
         <IconButton label={theme === 'dark' ? t.themeLight : t.themeDark} onClick={toggleTheme}>
           {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}

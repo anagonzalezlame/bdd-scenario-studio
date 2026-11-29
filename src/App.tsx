@@ -2,6 +2,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { GherkinEditor, type EditorHandle } from './components/editor/GherkinEditor'
 import { FindingsPanel } from './components/findings/FindingsPanel'
 import { Header } from './components/layout/Header'
+import { IntroCard } from './components/layout/IntroCard'
 import { RulesDrawer } from './components/rules/RulesDrawer'
 import { detectDialect } from './engine/dialect'
 import { formatGherkin } from './engine/format'
@@ -17,6 +18,7 @@ export default function App() {
   const source = useStudio((s) => s.source)
   const config = useStudio((s) => s.config)
   const setSource = useStudio((s) => s.setSource)
+  const showIntro = useStudio((s) => s.showIntro)
   const editor = useRef<EditorHandle>(null)
   const [rules, setRules] = useState<{ open: boolean; focus: RuleId | null }>({ open: false, focus: null })
 
@@ -44,6 +46,11 @@ export default function App() {
       <Header />
       <main className="mx-auto grid max-w-[100rem] gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:py-8">
         <h1 className="sr-only">{t.appName}</h1>
+        {showIntro && (
+          <div className="lg:col-span-2">
+            <IntroCard />
+          </div>
+        )}
         <div className="min-w-0 space-y-2">
           <GherkinEditor
             ref={editor}

@@ -26,3 +26,24 @@ Característica: Pago con tarjeta guardada
     And she receives the receipt by email
 `,
 }
+
+/** A deliberately flawed feature for the "try it" button: it triggers several explained rules and quick fixes. */
+export const practiceFeature: Record<Lang, string> = {
+  es: `# language: es
+Característica: Inicio de sesión
+
+  Escenario: Ingresar al sistema
+    Y que tengo un usuario registrado
+    Cuando escribo "ana@mail.com" en el campo email
+    Y hago clic en el botón Ingresar
+    Entonces todo funciona correctamente
+`,
+  en: `Feature: Log in
+
+  Scenario: Enter the system
+    And I have a registered user
+    When I type "ana@mail.com" into the email field
+    And I click the Log in button
+    Then everything works correctly
+`,
+}

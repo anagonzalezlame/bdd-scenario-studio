@@ -11,6 +11,18 @@ const es = {
   themeDark: 'Cambiar a tema oscuro',
   close: 'Cerrar',
   editorLabel: 'Editor de Gherkin',
+  help: 'Cómo se usa',
+  intro: {
+    title: 'Cómo se usa',
+    steps: [
+      'Escribí o pegá tus escenarios Gherkin en el editor. Funciona en español y en inglés.',
+      'A la derecha aparecen los hallazgos (errores, avisos y sugerencias), también marcados en el margen del editor.',
+      'Tocá «Por qué» para entender cada regla, o el botón de corrección para arreglarlo automáticamente. Cuando no quedan hallazgos, el escenario cumple todas las reglas activas.',
+    ],
+    practice: 'Probar con un ejemplo con errores',
+    restore: 'Volver al ejemplo correcto',
+    dismiss: 'Entendido',
+  },
   status: {
     ok: (scenarios: number) => (scenarios === 1 ? 'Sintaxis válida · 1 escenario' : `Sintaxis válida · ${scenarios} escenarios`),
     errors: (n: number) => (n === 1 ? '1 error de sintaxis' : `${n} errores de sintaxis`),
@@ -69,6 +81,18 @@ const en: UI = {
   themeDark: 'Switch to dark theme',
   close: 'Close',
   editorLabel: 'Gherkin editor',
+  help: 'How to use it',
+  intro: {
+    title: 'How to use it',
+    steps: [
+      'Write or paste your Gherkin scenarios in the editor. It works in Spanish and English.',
+      'Findings appear on the right (errors, warnings and suggestions), and are also marked in the editor margin.',
+      'Select “Why” to understand each rule, or the fix button to repair it automatically. When no findings are left, the scenario follows every active rule.',
+    ],
+    practice: 'Try an example with mistakes',
+    restore: 'Back to the correct example',
+    dismiss: 'Got it',
+  },
   status: {
     ok: (scenarios) => (scenarios === 1 ? 'Valid syntax · 1 scenario' : `Valid syntax · ${scenarios} scenarios`),
     errors: (n) => (n === 1 ? '1 syntax error' : `${n} syntax errors`),
