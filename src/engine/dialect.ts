@@ -43,3 +43,7 @@ export function headerLanguage(source: string): string | undefined {
   }
   return undefined
 }
+
+/** "Scenario" / "Escenario" when the dialect has it (its first keyword may be "Example"), else the last synonym. */
+export const scenarioKeyword = (d: Dialect): string =>
+  d.scenario.find((k) => /scenario|escenario/i.test(k)) ?? d.scenario[d.scenario.length - 1]

@@ -108,7 +108,7 @@ export function lintGherkin(source: string, config: LintConfig = defaultConfig, 
   }
 
   if (!parse.ok) {
-    parse.errors.forEach((e) => add('syntax-error', e.line, e.column, { message: e.message }))
+    parse.errors.forEach((e) => add('syntax-error', e.line, e.column, { message: e.message, line: e.line }))
     return { parse, language: detectDialect(source, defaultDialect), findings }
   }
 

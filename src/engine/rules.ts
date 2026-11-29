@@ -1,3 +1,4 @@
+import { humanizeParseError } from './humanize'
 import type { Lang } from './types'
 
 export type Severity = 'error' | 'warning' | 'info'
@@ -69,7 +70,10 @@ export const RULES: Record<RuleId, RuleMeta> = {
     severity: 'error',
     category: 'syntax',
     title: { es: 'Error de sintaxis', en: 'Syntax error' },
-    message: { es: (d) => `${d.message}`, en: (d) => `${d.message}` },
+    message: {
+      es: (d) => humanizeParseError(String(d.message), 'es', Number(d.line)),
+      en: (d) => humanizeParseError(String(d.message), 'en', Number(d.line)),
+    },
     rationale: {
       es: 'El parser oficial de Cucumber no puede leer el archivo. Mientras haya errores de sintaxis, ningún escenario se ejecuta y el resto de las reglas no se evalúan.',
       en: 'The official Cucumber parser cannot read the file. While there are syntax errors no scenario runs, and the other rules are not evaluated.',

@@ -1,11 +1,14 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { ScenarioAssistant } from './components/assistant/ScenarioAssistant'
 import { GherkinEditor, type EditorHandle } from './components/editor/GherkinEditor'
 import { FindingsPanel } from './components/findings/FindingsPanel'
+import { FileToolbar } from './components/layout/FileToolbar'
 import { Header } from './components/layout/Header'
 import { IntroCard } from './components/layout/IntroCard'
 import { RulesDrawer } from './components/rules/RulesDrawer'
 import { detectDialect } from './engine/dialect'
 import { formatGherkin } from './engine/format'
+import { humanizeParseError } from './engine/humanize'
 import { lintGherkin, type Finding, type Fix } from './engine/lint'
 import type { RuleId } from './engine/rules'
 import { useT } from './hooks/useT'
@@ -20,6 +23,7 @@ export default function App() {
   const setSource = useStudio((s) => s.setSource)
   const showIntro = useStudio((s) => s.showIntro)
   const editor = useRef<EditorHandle>(null)
+  const [assistantOpen, setAssistantOpen] = useState(false)
   const [rules, setRules] = useState<{ open: boolean; focus: RuleId | null }>({ open: false, focus: null })
 
   // Lint the deferred source so typing never waits for the analysis.
@@ -52,6 +56,7 @@ export default function App() {
           </div>
         )}
         <div className="min-w-0 space-y-2">
+          <FileToolbar result={result} onNewScenario={() => setAssistantOpen(true)} />
           <GherkinEditor
             ref={editor}
             value={source}
@@ -70,7 +75,7 @@ export default function App() {
               <>
                 <span className="font-medium text-red-700 dark:text-red-400">{t.status.errors(result.parse.errors.length)}</span>
                 {' · '}
-                {t.status.line(result.parse.errors[0].line, result.parse.errors[0].column)}: {result.parse.errors[0].message}
+                {t.status.line(result.parse.errors[0].line, result.parse.errors[0].column)}: {humanizeParseError(result.parse.errors[0].message, uiLang, result.parse.errors[0].line)}
               </>
             )}
           </div>
@@ -88,6 +93,7 @@ export default function App() {
           />
         </div>
       </main>
+      <ScenarioAssistant open={assistantOpen} onClose={() => setAssistantOpen(false)} dialect={dialect} />
       <RulesDrawer open={rules.open} focus={rules.focus} onClose={() => setRules((r) => ({ ...r, open: false }))} lang={uiLang} />
     </>
   )

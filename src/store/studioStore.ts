@@ -12,6 +12,7 @@ export interface StudioState {
   source: string
   config: LintConfig
   showIntro: boolean
+  fileName: string | null
 
   setUiLang: (lang: Lang) => void
   toggleTheme: () => void
@@ -20,6 +21,7 @@ export interface StudioState {
   setMaxSteps: (n: number) => void
   resetConfig: () => void
   setShowIntro: (show: boolean) => void
+  openFile: (name: string, source: string) => void
 }
 
 const initialLang = (): Lang =>
@@ -36,6 +38,7 @@ export const useStudio = create<StudioState>()(
       source: exampleFeature[initialLang()],
       config: defaultConfig,
       showIntro: true,
+      fileName: null,
 
       setUiLang: (uiLang) => set({ uiLang }),
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
@@ -50,6 +53,7 @@ export const useStudio = create<StudioState>()(
       setMaxSteps: (maxSteps) => set((s) => ({ config: { ...s.config, maxSteps } })),
       resetConfig: () => set({ config: defaultConfig }),
       setShowIntro: (showIntro) => set({ showIntro }),
+      openFile: (fileName, source) => set({ fileName, source }),
     }),
     { name: 'bdd-scenario-studio', version: 1, storage: createJSONStorage(() => localStorage) },
   ),

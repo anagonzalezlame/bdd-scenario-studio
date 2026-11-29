@@ -93,3 +93,84 @@ test('the intro explains how to use it and loads a practice example', async ({ p
   await page.getByRole('button', { name: 'Cómo se usa' }).click()
   await expect(page.getByRole('region', { name: 'Cómo se usa' })).toBeVisible()
 })
+
+test('the assistant coaches while you write and inserts a clean scenario', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Nuevo escenario' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Nuevo escenario' })
+  const insert = dialog.getByRole('button', { name: 'Insertar en el documento' })
+  await expect(insert).toBeDisabled()
+
+  await dialog.getByLabel('Nombre del escenario').fill('Pagar con una tarjeta nueva')
+  await dialog.getByLabel('Contexto (Dado)').fill('que Ana tiene un carrito de 800 pesos')
+  await dialog.getByLabel('Acción (Cuando)').fill('hace clic en el botón Pagar')
+  await dialog.getByLabel('Resultado esperado (Entonces)').fill('todo funciona correctamente')
+  await expect(dialog).toContainText('Paso imperativo de interfaz')
+  await expect(dialog).toContainText('Resultado vago')
+
+  await dialog.getByLabel('Acción (Cuando)').fill('Ana paga con una tarjeta nueva')
+  await dialog.getByLabel('Resultado esperado (Entonces)').fill('el pedido queda confirmado')
+  await expect(dialog).toContainText('El borrador cumple las reglas activas.')
+  await expect(dialog.locator('pre')).toContainText('Cuando Ana paga con una tarjeta nueva')
+
+  await insert.click()
+  await expect(dialog).toBeHidden()
+  await expect(editor(page)).toContainText('Escenario: Pagar con una tarjeta nueva')
+  await expect(page.getByRole('status')).toHaveText('Sintaxis válida · 2 escenarios')
+  await expect(findings(page)).toContainText('Sin hallazgos')
+})
+
+test('opens a .feature exported by Test Design Lab', async ({ page }) => {
+  await page.goto('/')
+  const labExport = [
+    '# language: es',
+    '# Técnica: Análisis de valores límite',
+    'Característica: Descuento por monto',
+    '',
+    '  Esquema del escenario: Análisis de valores límite',
+    '    Dado que monto es <monto>',
+    '    Cuando se procesa la entrada',
+    '    Entonces el resultado es <resultado esperado>',
+    '',
+    '    Ejemplos:',
+    '      | caso  | monto | resultado esperado |',
+    '      | BV-01 | 999   | sin descuento      |',
+    '      | BV-02 | 1000  | 10 % de descuento  |',
+    '',
+  ].join('\n')
+  await page.locator('input[type=file]').setInputFiles({ name: 'descuento.feature', mimeType: 'text/plain', buffer: Buffer.from(labExport) })
+  await expect(page.getByText('descuento.feature')).toBeVisible()
+  await expect(editor(page)).toContainText('Característica: Descuento por monto')
+  await expect(page.getByRole('status')).toHaveText('Sintaxis válida · 2 escenarios')
+  // The lab's "caso" column identifies the case but is not used in a step.
+  await expect(findings(page)).toContainText('Columna sin usar')
+})
+
+test('exports the document, a Markdown report, JSON and SARIF', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('region', { name: 'Cómo se usa' }).getByRole('button', { name: 'Probar con un ejemplo con errores' }).click()
+  const exports = page.getByRole('group', { name: 'Exportar el documento y el informe' })
+  const grab = async (name: string) => {
+    const [file] = await Promise.all([page.waitForEvent('download'), exports.getByRole('button', { name }).click()])
+    const { readFile } = await import('node:fs/promises')
+    return { name: file.suggestedFilename(), text: await readFile((await file.path())!, 'utf8') }
+  }
+
+  const feature = await grab('.feature')
+  expect(feature.name).toBe('escenarios.feature')
+  expect(feature.text).toContain('Característica: Inicio de sesión')
+
+  const md = await grab('Informe (Markdown)')
+  expect(md.name).toBe('escenarios-report.md')
+  expect(md.text).toContain('# Informe de revisión de Gherkin: escenarios.feature')
+  expect(md.text).toContain('### Paso imperativo de interfaz')
+
+  const json = JSON.parse((await grab('Informe (JSON)')).text)
+  expect(json.summary.warnings).toBeGreaterThan(0)
+
+  const sarif = await grab('SARIF (GitHub)')
+  expect(sarif.name).toBe('escenarios.sarif')
+  const parsed = JSON.parse(sarif.text)
+  expect(parsed.version).toBe('2.1.0')
+  expect(parsed.runs[0].results.length).toBe(json.findings.length)
+})
